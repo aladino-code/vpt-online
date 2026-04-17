@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Igualdad - Recogida de Datos | Conesa Legal</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+    --primary: #1F4E79;
+    --primary-light: #2E75B6;
+    --accent: #E67E22;
+    --success: #27AE60;
+    --danger: #E74C3C;
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+    --muted: #95A5A6;
+    --border: #DDE1E7;
+    --cat-a: #E8F0FE;
+    --cat-a-border: #4A90D9;
+    --cat-b: #E8F5E9;
+    --cat-b-border: #43A047;
+    --cat-c: #FFF3E0;
+    --cat-c-border: #EF6C00;
+    --cat-d: #F3E5F5;
+    --cat-d-border: #8E24AA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden !important; height: auto !important; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); }
+.header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 24px 32px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
+.header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+.header p { opacity: 0.85; font-size: 0.9rem; }
+.header img { max-height: 50px; margin-bottom: 10px; }
+
+.progress-bar { display: flex; justify-content: center; gap: 0; background: white; padding: 14px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); z-index: 100; flex-wrap: wrap; }
+.step-ind { display: flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 0.82rem; color: var(--muted); cursor: pointer; transition: all 0.3s; border-bottom: 3px solid transparent; }
+.step-ind.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+.step-ind.done { color: var(--success); }
+.step-ind .n { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; background: var(--border); color: white; transition: all 0.3s; flex-shrink: 0; }
+.step-ind.active .n { background: var(--primary); }
+.step-ind.done .n { background: var(--success); }
+
+.container { max-width: 920px; margin: 20px auto; padding: 0 16px; }
+.card { background: var(--card); border-radius: 12px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }
+.card h2 { color: var(--primary); margin-bottom: 4px; font-size: 1.25rem; }
+.card .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 20px; }
+
+.fg { margin-bottom: 16px; }
+.fg label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.88rem; }
+.fg .req { color: var(--danger); }
+.fg input, .fg select, .fg textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.92rem; transition: border-color 0.2s; font-family: inherit; }
+.fg input:focus, .fg select:focus { outline: none; border-color: var(--primary-light); }
+.fg .err { color: var(--danger); font-size: 0.76rem; margin-top: 2px; display: none; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+.tw { overflow-x: auto; margin: 14px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th { background: var(--primary); color: white; padding: 9px 7px; text-align: left; font-weight: 600; white-space: nowrap; }
+td { padding: 6px; border-bottom: 1px solid var(--border); }
+td input, td select { width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.83rem; }
+tr:hover { background: #f8f9fa; }
+
+.btn { padding: 10px 22px; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+.btn-p { background: var(--primary); color: white; }
+.btn-p:hover { background: var(--primary-light); }
+.btn-s { background: var(--success); color: white; }
+.btn-s:hover { background: #219a52; }
+.btn-a { background: var(--accent); color: white; }
+.btn-a:hover { background: #cf6d17; }
+.btn-o { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+.btn-o:hover { background: var(--primary); color: white; }
+.btn-d { background: var(--danger); color: white; font-size: 0.8rem; padding: 4px 10px; }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-pago { background: linear-gradient(135deg, #27AE60, #2ECC71); color: white; font-size: 1.1rem; padding: 16px 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(39,174,96,0.3); }
+.btn-pago:hover { background: linear-gradient(135deg, #219a52, #27AE60); box-shadow: 0 6px 20px rgba(39,174,96,0.4); transform: translateY(-1px); }
+
+.nav { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
+.step { display: none; }
+.step.active { display: block; }
+
+.upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 36px 20px; text-align: center; cursor: pointer; transition: all 0.3s; margin: 14px 0; }
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--primary-light); background: #f0f4f8; }
+.upload-zone p { color: var(--muted); margin: 6px 0; }
+.upload-zone .ico { font-size: 2.2rem; color: var(--primary-light); }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.73rem; font-weight: 600; }
+.badge-ok { background: #d4edda; color: #155724; }
+.badge-warn { background: #fff3cd; color: #856404; }
+.badge-info { background: #d1ecf1; color: #0c5460; }
+
+.sum { background: #f8f9fa; border-radius: 8px; padding: 14px; margin: 10px 0; }
+.sum h4 { color: var(--primary); margin-bottom: 6px; font-size: 0.95rem; }
+.si { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dotted var(--border); font-size: 0.88rem; }
+.si:last-child { border: none; }
+
+.missing { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; display: none; }
+.missing.show { display: block; }
+.missing h4 { color: #856404; margin-bottom: 4px; font-size: 0.9rem; }
+.missing ul { margin: 0; padding-left: 18px; color: #856404; font-size: 0.85rem; }
+
+.toast { position: fixed; top: 20px; right: 20px; padding: 12px 22px; border-radius: 8px; color: white; font-weight: 600; z-index: 9999; transform: translateX(120%); transition: transform 0.4s; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-size: 0.9rem; }
+.toast.show { transform: translateX(0); }
+.toast-ok { background: var(--success); }
+.toast-err { background: var(--danger); }
+
+.emp-prev { max-height: 260px; overflow-y: auto; margin: 10px 0; }
+.spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* === VALORACION STEP STYLES === */
+.puesto-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.puesto-tab { padding: 8px 18px; border: 2px solid var(--border); border-radius: 8px; background: white; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--muted); transition: all 0.2s; }
+.puesto-tab.active { border-color: var(--primary); background: var(--primary); color: white; }
+.puesto-tab:hover:not(.active) { border-color: var(--primary-light); color: var(--primary); }
+
+.accordion { margin-bottom: 12px; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+.accordion-header { padding: 14px 18px; cursor: pointer; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; user-select: none; transition: background 0.2s; }
+.accordion-header .arrow { transition: transform 0.3s; font-size: 1.1rem; }
+.accordion-header.open .arrow { transform: rotate(180deg); }
+.accordion-body { padding: 0 18px; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; }
+.accordion-body.open { max-height: 8000px; padding: 14px 18px; }
+
+.acc-a .accordion-header { background: var(--cat-a); color: #1a56a0; border-left: 4px solid var(--cat-a-border); }
+.acc-b .accordion-header { background: var(--cat-b); color: #2e7d32; border-left: 4px solid var(--cat-b-border); }
+.acc-c .accordion-header { background: var(--cat-c); color: #bf360c; border-left: 4px solid var(--cat-c-border); }
+.acc-d .accordion-header { background: var(--cat-d); color: #6a1b9a; border-left: 4px solid var(--cat-d-border); }
+
+.factor-row { padding: 12px 0; border-bottom: 1px solid #eee; }
+.factor-row:last-child { border-bottom: none; }
+.factor-label { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 600; font-size: 0.88rem; }
+.factor-label .help-icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--primary-light); color: white; font-size: 0.72rem; font-weight: 700; cursor: help; position: relative; flex-shrink: 0; }
+.factor-label .help-icon:hover .tooltip { display: block; }
+.tooltip { display: none; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 8px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 400; width: 280px; z-index: 500; line-height: 1.4; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+.tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: #333; }
+.factor-fields { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.factor-fields select { padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.83rem; font-family: inherit; min-width: 180px; }
+.factor-fields select:focus { outline: none; border-color: var(--primary-light); }
+.factor-fields .sub-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+.factor-extra { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; align-items: center; }
+.factor-extra select { min-width: 150px; }
+
+.val-puesto-panel { display: none; }
+.val-puesto-panel.active { display: block; }
+
+.val-progress { background: #f0f4f8; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.85rem; color: var(--muted); }
+.val-progress strong { color: var(--primary); }
+
+@media (max-width: 768px) {
+    .row2, .row3 { grid-template-columns: 1fr; }
+    .progress-bar { gap: 2px; }
+    .step-ind { padding: 5px 8px; font-size: 0.72rem; }
+    .card { padding: 18px; }
+    .factor-fields { flex-direction: column; }
+    .factor-fields select { min-width: 100%; }
+    .factor-extra select { min-width: 100%; }
+    .tooltip { width: 200px; }
+    .puesto-tab { padding: 6px 12px; font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <!-- Puedes poner tu logo aqui: <img src="URL_DE_TU_LOGO" alt="Conesa Legal"> -->
+    <h1>Recogida de Datos para Plan de Igualdad</h1>
+    <p>Sistema de Valoraci&oacute;n de Puestos de Trabajo (SVPT) &mdash; Conesa Legal</p>
+</div>
+
+<div class="progress-bar">
+    <div class="step-ind active" onclick="go(0)"><span class="n">1</span> Empresa</div>
+    <div class="step-ind" onclick="go(1)"><span class="n">2</span> Puestos</div>
+    <div class="step-ind" onclick="go(2)"><span class="n">3</span> Distribuci&oacute;n</div>
+    <div class="step-ind" onclick="go(3)"><span class="n">4</span> Valoraci&oacute;n</div>
+    <div class="step-ind" onclick="go(4)"><span class="n">5</span> Personal</div>
+    <div class="step-ind" onclick="go(5)"><span class="n">6</span> Env&iacute;o</div>
+</div>
+
+<div class="container">
+<div id="toast" class="toast"></div>
+
+<!-- PASO 1 -->
+<div class="step active" id="s0">
+<div class="card">
+    <h2>Paso 1: Datos de la Empresa</h2>
+    <p class="sub">Informaci&oacute;n b&aacute;sica de la organizaci&oacute;n</p>
+    <div class="row2">
+        <div class="fg"><label>Raz&oacute;n Social <span class="req">*</span></label><input id="razon" placeholder="Nombre completo de la empresa"></div>
+        <div class="fg"><label>CIF / NIF <span class="req">*</span></label><input id="cif" placeholder="Ej: B12345678"></div>
+    </div>
+    <div class="row2">
+        <div class="fg"><label>Fecha de Referencia <span class="req">*</span></label><input type="date" id="fecha"></div>
+        <div class="fg"><label>Sector de Actividad</label><input id="sector" placeholder="Ej: Servicios, Industria..."></div>
+    </div>
+    <div class="row2">
+        <div class="fg"><label>Convenio Colectivo de Aplicaci&oacute;n</label><input id="convenio_gral" placeholder="Ej: Oficinas y Despachos"></div>
+        <div class="fg"><label>N&ordm; de Centros de Trabajo</label><input type="number" id="num_centros" min="1" placeholder="1"></div>
+    </div>
+    <h2 style="margin-top:20px; font-size:1.1rem;">Persona de Contacto</h2>
+    <div class="row3">
+        <div class="fg"><label>Nombre y Apellidos <span class="req">*</span></label><input id="contacto" placeholder="Nombre completo"></div>
+        <div class="fg"><label>Email <span class="req">*</span></label><input type="email" id="email" placeholder="email@empresa.com"></div>
+        <div class="fg"><label>Tel&eacute;fono</label><input type="tel" id="tel" placeholder="912345678"></div>
+    </div>
+    <div class="nav"><div></div><button class="btn btn-p" onclick="go(1)">Siguiente &#8594;</button></div>
+</div>
+</div>
+
+<!-- PASO 2 -->
+<div class="step" id="s1">
+<div class="card">
+    <h2>Paso 2: Listado de Puestos de Trabajo</h2>
+    <p class="sub">A&ntilde;ada todos los puestos existentes en la empresa (m&iacute;nimo 1) <span class="req">*</span></p>
+    <div class="tw">
+        <table id="tPuestos">
+            <thead><tr>
+                <th>#</th><th>T&iacute;tulo del Puesto <span class="req">*</span></th><th>&Aacute;rea</th>
+                <th>Departamento</th><th>Centro de Trabajo</th><th>Responsable</th><th>Obs.</th><th></th>
+            </tr></thead>
+            <tbody id="bPuestos"></tbody>
+        </table>
+    </div>
+    <button class="btn btn-o btn-sm" onclick="addP()">+ A&ntilde;adir Puesto</button>
+    <div class="nav">
+        <button class="btn btn-o" onclick="go(0)">&#8592; Anterior</button>
+        <button class="btn btn-p" onclick="go(2)">Siguiente &#8594;</button>
+    </div>
+</div>
+</div>
+
+<!-- PASO 3 -->
+<div class="step" id="s2">
+<div class="card">
+    <h2>Paso 3: Distribuci&oacute;n de Plantilla por Puesto</h2>
+    <p class="sub">Indique cu&aacute;ntas mujeres y hombres ocupan cada puesto <span class="req">*</span></p>
+    <div class="tw">
+        <table><thead><tr>
+            <th>#</th><th>Puesto de Trabajo</th><th style="width:130px">N&ordm; Mujeres <span class="req">*</span></th>
+            <th style="width:130px">N&ordm; Hombres <span class="req">*</span></th><th style="width:90px">Total</th>
+        </tr></thead>
+        <tbody id="bDist"></tbody>
+        <tfoot><tr style="background:#f0f4f8;font-weight:700;">
+            <td colspan="2" style="text-align:right;">TOTALES:</td>
+            <td id="tM" style="text-align:center;">0</td>
+            <td id="tH" style="text-align:center;">0</td>
+            <td id="tT" style="text-align:center;">0</td>
+        </tr></tfoot></table>
+    </div>
+    <div class="nav">
+        <button class="btn btn-o" onclick="go(1)">&#8592; Anterior</button>
+        <button class="btn btn-p" onclick="go(3)">Siguiente &#8594;</button>
+    </div>
+</div>
+</div>
+
+<!-- PASO 4: VALORACION DE PUESTOS -->
+<div class="step" id="s3">
+<div class="card">
+    <h2>Paso 4: Valoraci&oacute;n de Puestos de Trabajo</h2>
+    <p class="sub">Valore cada puesto seg&uacute;n los factores establecidos. Seleccione el puesto y rellene los apartados. Si un factor no es relevante para el puesto, d&eacute;jelo en "No relevante".</p>
+
+    <div class="val-progress" id="valProgress">Seleccione un puesto para empezar a valorar.</div>
+    <div id="puestoTabs" class="puesto-tabs"></div>
+    <div id="valPanels"></div>
+
+    <div class="nav">
+        <button class="btn btn-o" onclick="go(2)">&#8592; Anterior</button>
+        <button class="btn btn-p" onclick="go(4)">Siguiente &#8594;</button>
+    </div>
+</div>
+</div>
+
+<!-- PASO 5 -->
+<div class="step" id="s4">
+<div class="card">
+    <h2>Paso 5: Datos de Personal &mdash; Categor&iacute;as y Salarios</h2>
+    <p class="sub">Descargue la plantilla, rellene los datos de cada persona trabajadora y s&uacute;bala</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;">
+        <button class="btn btn-a" onclick="downloadTemplate()">&#11015; Descargar Plantilla Excel</button>
+        <span class="badge badge-info" style="align-self:center;">La estructura de la plantilla est&aacute; protegida. Solo rellene las filas de datos.</span>
+    </div>
+    <div class="upload-zone" id="uz"
+         ondragover="event.preventDefault();this.classList.add('dragover')"
+         ondragleave="this.classList.remove('dragover')"
+         ondrop="handleDrop(event)"
+         onclick="document.getElementById('fi').click()">
+        <div class="ico">&#128196;</div>
+        <p><strong>Arrastre aqu&iacute; la plantilla rellena</strong></p>
+        <p>o haga clic para seleccionar (.xlsx)</p>
+        <input type="file" id="fi" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this.files[0])">
+    </div>
+    <div id="upSt" style="display:none;">
+        <div style="display:flex;align-items:center;gap:10px;margin:10px 0;">
+            <span class="badge badge-ok">&#10003; Archivo cargado</span>
+            <span id="upInfo" style="font-size:0.85rem;color:var(--muted);"></span>
+            <button class="btn btn-d" onclick="removeFile()">Eliminar</button>
+        </div>
+        <div class="emp-prev"><table>
+            <thead><tr><th>Nombre</th><th>Sexo</th><th>Puesto</th><th>Categor&iacute;a</th><th>Contrato</th><th>Salario Bruto</th></tr></thead>
+            <tbody id="empPrev"></tbody>
+        </table></div>
+    </div>
+    <div class="nav">
+        <button class="btn btn-o" onclick="go(3)">&#8592; Anterior</button>
+        <button class="btn btn-p" onclick="go(5)">Siguiente &#8594;</button>
+    </div>
+</div>
+</div>
+
+<!-- PASO 6 -->
+<div class="step" id="s5">
+<div class="card">
+    <h2>Paso 6: Resumen y Env&iacute;o</h2>
+    <p class="sub">Revise los datos antes de enviar</p>
+    <div class="missing" id="missBanner"><h4>&#9888; Campos obligatorios pendientes:</h4><ul id="missList"></ul></div>
+    <div class="sum" id="sumEmp"><h4>&#127970; Datos de la Empresa</h4><div id="sumEmpC"></div></div>
+    <div class="sum"><h4>&#128188; Puestos de Trabajo</h4><div id="sumPstC"></div></div>
+    <div class="sum"><h4>&#128101; Distribuci&oacute;n de Plantilla</h4><div id="sumDistC"></div></div>
+    <div class="sum"><h4>&#128203; Valoraci&oacute;n de Puestos</h4><div id="sumValC"></div></div>
+    <div class="sum"><h4>&#128176; Datos de Personal</h4><div id="sumPerC"></div></div>
+
+    <div style="text-align:center; margin:20px 0;">
+        <button class="btn btn-pago" id="btnPago" onclick="submitAll()">
+            &#10003; Enviar datos y proceder al pago
+        </button>
+    </div>
+
+    <div class="nav">
+        <button class="btn btn-o" onclick="go(4)">&#8592; Anterior</button>
+        <div></div>
+    </div>
+</div>
+</div>
+
+<!-- RESULTADO -->
+<div class="step" id="sOk">
+<div class="card" style="text-align:center;">
+    <div style="font-size:3rem;">&#9989;</div>
+    <h2 style="color:var(--success);">Datos enviados correctamente</h2>
+    <p style="margin:14px 0;color:var(--muted);">Hemos recibido toda la informaci&oacute;n. Redirigiendo al pago...</p>
+    <div class="spinner" style="margin:20px auto;border-top-color:var(--primary);border-color:var(--border);width:30px;height:30px;"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// CONFIGURACION - CAMBIAR ESTOS VALORES
+// ============================================================
+const WEB3FORMS_KEY = '5d488241-0bac-47f1-bd9e-e4e6067578a1';
+const CC_EMAIL = 'josep.conesa@conesalegal.com';
+const REDIRECT_URL = 'https://www.conesalegal.com/es/gracias-por-la-confianza';
+const TEMPLATE_URL = '';
+// ============================================================
+
+let currentStep = 0, empData = [], uploadedFile = null, pc = 0;
+
+// ============================================================
+// FACTOR DEFINITIONS FOR VALORACION
+// ============================================================
+const FACTORS = [
+    // CATEGORY A
+    {
+        id: 'A1', code: 'A.1', name: 'Polivalencia', category: 'A',
+        help: 'Variedad de funciones o tareas diferentes que requiere el puesto. A mayor diversidad de funciones, mayor puntuacion.',
+        type: 'level', maxLevel: 5,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Diversas tareas dentro de una unica funcion',
+            2: 'Ocasionalmente realiza tareas de otra funcion',
+            3: 'Frecuentemente realiza tareas de otra funcion',
+            4: 'Requiere desempenar 2 funciones diferenciadas',
+            5: 'Requiere desempenar 3 o mas funciones diferenciadas'
+        }
+    },
+    {
+        id: 'A2_1', code: 'A.2.1', name: 'Posicion continuada y posturas forzadas', category: 'A',
+        help: 'Necesidad de mantener posiciones corporales sostenidas o adoptar posturas incomodas durante la jornada (estar de pie, agachado, etc.).',
+        type: 'level_freq_int', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'A2_2', code: 'A.2.2', name: 'Movimientos repetitivos', category: 'A',
+        help: 'Realizacion de movimientos corporales identicos o similares de forma continuada (teclear, manipular piezas, etc.).',
+        type: 'level_freq_int', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'A2_3', code: 'A.2.3', name: 'Esfuerzo visual', category: 'A',
+        help: 'Exigencia visual del puesto: pantallas, trabajos de precision, conduccion, vigilancia, etc.',
+        type: 'level_freq_int', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'A2_4', code: 'A.2.4', name: 'Esfuerzo auditivo', category: 'A',
+        help: 'Exigencia de atencion auditiva: atencion telefonica, entornos ruidosos, deteccion de senales sonoras, etc.',
+        type: 'level_freq_int', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'A2_5', code: 'A.2.5', name: 'Otros esfuerzos fisicos', category: 'A',
+        help: 'Cualquier otro esfuerzo fisico relevante: carga de pesos, desplazamientos frecuentes, manipulacion de herramientas pesadas, etc.',
+        type: 'level_freq_int', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'A3', code: 'A.3', name: 'Esfuerzo mental', category: 'A',
+        help: 'Exigencia de concentracion, atencion sostenida, toma de decisiones complejas, resolucion de problemas, gestion multitarea, etc.',
+        type: 'level_freq_int', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'A4', code: 'A.4', name: 'Esfuerzo emocional', category: 'A',
+        help: 'Exigencia emocional: trato con personas en situacion dificil, gestion de conflictos, contencion emocional, atencion a publico conflictivo, etc.',
+        type: 'level_freq_int', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'A5_1', code: 'A.5.1', name: 'Organizacion y coordinacion', category: 'A',
+        help: 'Capacidad para organizar tareas propias o de otros, coordinar equipos, programar actividades, planificar a largo plazo.',
+        type: 'level', maxLevel: 5,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Organiza sus propias tareas',
+            2: 'Organiza el trabajo diario de otros bajo direccion',
+            3: 'Dirige un equipo o forma/asesora a sus miembros',
+            4: 'Programa y coordina equipos segun planificacion a largo plazo',
+            5: 'Responsable de la planificacion a largo plazo de la empresa'
+        }
+    },
+    {
+        id: 'A5_2', code: 'A.5.2', name: 'Supervision de resultados', category: 'A',
+        help: 'Nivel de responsabilidad sobre el seguimiento y control de resultados: solo los propios, de un area, o de toda la organizacion.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Responsable unicamente de su propio trabajo',
+            2: 'Responsable de los resultados de un area',
+            3: 'Responsable de los resultados de toda la organizacion'
+        }
+    },
+    {
+        id: 'A6_1', code: 'A.6.1', name: 'Bienestar de personas', category: 'A',
+        help: 'Responsabilidad que tiene el puesto sobre el bienestar fisico, psicologico o social de otras personas (clientes, pacientes, companeros, etc.).',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Consecuencias limitadas sobre el bienestar de personas',
+            2: 'Consecuencias moderadas sobre el bienestar de personas',
+            3: 'Consecuencias notables sobre el bienestar de personas'
+        }
+    },
+    {
+        id: 'A6_2', code: 'A.6.2', name: 'Responsabilidad economica', category: 'A',
+        help: 'Repercusion economica que las decisiones o errores del puesto pueden tener sobre la empresa: presupuestos, facturacion, compras, inversiones, etc.',
+        type: 'level', maxLevel: 7,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Repercusion economica limitada',
+            2: 'Repercusion economica moderada',
+            3: 'Repercusion economica notable',
+            4: 'Repercusion economica alta',
+            5: 'Repercusion economica muy alta',
+            6: 'Repercusion economica critica',
+            7: 'Maxima repercusion economica'
+        }
+    },
+    {
+        id: 'A6_3', code: 'A.6.3', name: 'Informacion confidencial', category: 'A',
+        help: 'Grado de acceso y manejo de informacion sensible o confidencial (datos personales, estrategia empresarial, secretos comerciales, etc.).',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Impacto limitado - acceso ocasional a informacion poco sensible',
+            2: 'Impacto notable o manejo frecuente de informacion moderadamente sensible',
+            3: 'Manejo frecuente/continuado de informacion con impacto notable'
+        }
+    },
+    {
+        id: 'A7', code: 'A.7', name: 'Autonomia', category: 'A',
+        help: 'Grado de independencia del puesto para tomar decisiones: desde instrucciones muy detalladas hasta total libertad de accion.',
+        type: 'level', maxLevel: 7,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Instrucciones estandarizadas, decide ocasionalmente',
+            2: 'Puede adaptar instrucciones existentes',
+            3: 'No existen instrucciones, libertad y discrecion amplia',
+            4: 'Autonomia alta con responsabilidad sobre resultados propios',
+            5: 'Autonomia alta con responsabilidad sobre resultados de equipo',
+            6: 'Autonomia muy alta con impacto en el area',
+            7: 'Maxima autonomia con impacto en toda la organizacion'
+        }
+    },
+    // CATEGORY B
+    {
+        id: 'B1', code: 'B.1', name: 'Ensenanza reglada', category: 'B',
+        help: 'Nivel minimo de estudios oficiales (reglados) que se requiere para desempenar el puesto correctamente.',
+        type: 'level', maxLevel: 7,
+        levels: {
+            0: 'No relevante - no se requiere titulacion especifica',
+            1: 'Educacion Primaria',
+            2: 'ESO o Formacion Profesional basica',
+            3: 'Formacion Profesional de Grado Medio',
+            4: 'Bachillerato o Formacion Profesional de Grado Superior',
+            5: 'Grado universitario',
+            6: 'Master universitario',
+            7: 'Doctorado'
+        }
+    },
+    // CATEGORY C
+    {
+        id: 'C1_1', code: 'C.1.1', name: 'Procedimientos, materiales y equipos', category: 'C',
+        help: 'Conocimiento necesario sobre procedimientos internos, materiales o equipos especificos del puesto (maquinaria, software especializado, normativa tecnica, etc.).',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Conocimiento basico de procedimientos o equipos sencillos',
+            2: 'Conocimiento medio de procedimientos o equipos de cierta complejidad',
+            3: 'Conocimiento avanzado de procedimientos o equipos complejos'
+        }
+    },
+    {
+        id: 'C1_2', code: 'C.1.2', name: 'Competencias digitales', category: 'C',
+        help: 'Nivel de habilidades tecnologicas y digitales que requiere el puesto: offimatica, software, programacion, gestion de datos, etc.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Nivel basico - uso de herramientas offimaticas sencillas',
+            2: 'Nivel medio - manejo de software especializado',
+            3: 'Nivel avanzado - desarrollo, analisis de datos o gestion de sistemas'
+        }
+    },
+    {
+        id: 'C1_3', code: 'C.1.3', name: 'Gestion de la diversidad', category: 'C',
+        help: 'Capacidad necesaria para gestionar entornos diversos: interculturalidad, inclusion, igualdad de genero, accesibilidad, etc.',
+        type: 'level', maxLevel: 7,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Sensibilizacion basica',
+            2: 'Trato habitual con personas diversas',
+            3: 'Gestion activa de equipos o servicios diversos',
+            4: 'Diseno de politicas de diversidad en su area',
+            5: 'Responsable de politicas de diversidad organizacional',
+            6: 'Diseno e implementacion de estrategias de diversidad',
+            7: 'Maxima responsabilidad en diversidad e inclusion'
+        }
+    },
+    {
+        id: 'C1_4', code: 'C.1.4', name: 'Idioma extranjero', category: 'C',
+        help: 'Necesidad de utilizar idiomas extranjeros en el desempeno del puesto.',
+        type: 'level', maxLevel: 5,
+        levels: {
+            0: 'No relevante - no se necesitan idiomas extranjeros',
+            1: 'Nivel basico de 1 idioma extranjero',
+            2: 'Nivel basico de 2 o mas idiomas extranjeros',
+            3: 'Nivel medio de 1 idioma extranjero',
+            4: 'Nivel medio de 2+ idiomas o avanzado de 1 idioma',
+            5: 'Nivel avanzado de 2 o mas idiomas extranjeros'
+        }
+    },
+    {
+        id: 'C1_5', code: 'C.1.5', name: 'Formacion no reglada', category: 'C',
+        help: 'Horas de formacion complementaria (cursos, certificaciones, talleres) necesarias para desempenar el puesto.',
+        type: 'level', maxLevel: 5,
+        levels: {
+            0: 'No relevante - no se requiere formacion adicional',
+            1: 'Hasta 30 horas de formacion complementaria',
+            2: 'Entre 30 y 60 horas de formacion complementaria',
+            3: 'Mas de 60 horas de formacion complementaria',
+            4: 'Formacion especializada extensa',
+            5: 'Formacion especializada muy extensa y continuada'
+        }
+    },
+    {
+        id: 'C1_6', code: 'C.1.6', name: 'Experiencia', category: 'C',
+        help: 'Tiempo minimo de experiencia laboral previa necesaria para desempenar correctamente el puesto.',
+        type: 'level', maxLevel: 5,
+        levels: {
+            0: 'No relevante - no se requiere experiencia previa',
+            1: 'Hasta 3 meses de experiencia',
+            2: 'De 3 meses a 1 ano de experiencia',
+            3: 'De 1 a 3 anos de experiencia',
+            4: 'De 3 a 5 anos de experiencia',
+            5: 'Mas de 5 anos de experiencia'
+        }
+    },
+    {
+        id: 'C1_7', code: 'C.1.7', name: 'Actualizacion de conocimientos', category: 'C',
+        help: 'Necesidad de mantenerse actualizado/a: nuevas normativas, tecnologias, metodos, etc.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Actualizacion basica u ocasional',
+            2: 'Actualizacion media - cambios periodicos que exigen reciclaje',
+            3: 'Actualizacion alta - entorno de cambio continuo'
+        }
+    },
+    {
+        id: 'C2_1', code: 'C.2.1', name: 'Destreza', category: 'C',
+        help: 'Habilidad manual o fisica especifica necesaria: precision, coordinacion, manejo de instrumentos delicados, etc.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Destreza basica',
+            2: 'Destreza media',
+            3: 'Destreza alta o muy especializada'
+        }
+    },
+    {
+        id: 'C2_2', code: 'C.2.2', name: 'Minuciosidad', category: 'C',
+        help: 'Nivel de atencion al detalle y precision requeridos en el trabajo: revision de datos, control de calidad, acabados, etc.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Atencion basica al detalle',
+            2: 'Atencion media - errores tendrian cierto impacto',
+            3: 'Alta minuciosidad - errores tendrian impacto significativo'
+        }
+    },
+    {
+        id: 'C2_3', code: 'C.2.3', name: 'Aptitudes sensoriales', category: 'C',
+        help: 'Capacidades sensoriales especificas necesarias mas alla de lo habitual: agudeza visual especial, discriminacion de colores, tacto fino, olfato, etc.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Aptitudes sensoriales basicas especificas',
+            2: 'Aptitudes sensoriales medias',
+            3: 'Aptitudes sensoriales altas o muy especificas'
+        }
+    },
+    {
+        id: 'C2_4', code: 'C.2.4', name: 'Capacidad para ideas y soluciones', category: 'C',
+        help: 'Creatividad e innovacion necesarias: generar propuestas, resolver problemas de formas nuevas, mejorar procesos, etc.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Capacidad basica - pequenas mejoras o sugerencias',
+            2: 'Capacidad media - soluciones originales en su ambito',
+            3: 'Capacidad alta - innovacion y creatividad estrategica'
+        }
+    },
+    {
+        id: 'C3_1', code: 'C.3.1', name: 'Capacidad comunicativa', category: 'C',
+        help: 'Habilidad para comunicarse eficazmente de forma oral y escrita: presentaciones, negociacion, redaccion, atencion al publico, etc.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Comunicacion basica con companeros o publico',
+            2: 'Comunicacion media - argumentacion, negociacion o redaccion habitual',
+            3: 'Comunicacion avanzada - presentaciones, discursos, negociacion compleja'
+        }
+    },
+    {
+        id: 'C3_2', code: 'C.3.2', name: 'Capacidad emocional', category: 'C',
+        help: 'Inteligencia emocional requerida: empatia, autocontrol, gestion del estres, habilidades sociales en entornos exigentes.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Capacidad emocional basica',
+            2: 'Capacidad emocional media - situaciones de cierta exigencia',
+            3: 'Capacidad emocional alta - entornos de alta exigencia emocional'
+        }
+    },
+    {
+        id: 'C3_3', code: 'C.3.3', name: 'Resolucion de conflictos', category: 'C',
+        help: 'Capacidad para mediar, negociar y resolver conflictos entre personas o departamentos.',
+        type: 'level', maxLevel: 3,
+        levels: {
+            0: 'No relevante para este puesto',
+            1: 'Resolucion basica de desacuerdos sencillos',
+            2: 'Resolucion media - mediacion en conflictos habituales',
+            3: 'Resolucion avanzada - conflictos complejos o de alto impacto'
+        }
+    },
+    // CATEGORY D
+    {
+        id: 'D1_1', code: 'D.1.1', name: 'Condiciones fisicas', category: 'D',
+        help: 'Riesgos fisicos del entorno de trabajo: ruido, temperatura, humedad, sustancias peligrosas, riesgo de accidentes, etc.',
+        type: 'level_prob_sev', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'D1_2', code: 'D.1.2', name: 'Condiciones psicosociales', category: 'D',
+        help: 'Riesgos psicosociales del puesto: estres, carga de trabajo excesiva, aislamiento, acoso, turnicidad, incertidumbre laboral, etc.',
+        type: 'level_prob_sev', maxLevel: 5,
+        levels: { 0: 'No relevante', 1: 'Muy bajo', 2: 'Bajo', 3: 'Moderado', 4: 'Alto', 5: 'Muy alto' }
+    },
+    {
+        id: 'D2_1', code: 'D.2.1', name: 'Horarios, descansos y vacaciones', category: 'D',
+        help: 'Condiciones del horario laboral: trabajo nocturno, turnos rotatorios, festivos, guardias, disponibilidad fuera del horario, etc.',
+        type: 'level', maxLevel: 5,
+        levels: {
+            0: 'No relevante - horario estandar',
+            1: 'Muy poca afectacion del horario',
+            2: 'Alguna flexibilidad o disponibilidad puntual requerida',
+            3: 'Turnos o disponibilidad moderada fuera de horario',
+            4: 'Turnos rotatorios, nocturnos o alta disponibilidad',
+            5: 'Maxima exigencia horaria - guardias continuas, disponibilidad total'
+        }
+    },
+    {
+        id: 'D2_2', code: 'D.2.2', name: 'Desplazamientos y viajes', category: 'D',
+        help: 'Necesidad de viajar o desplazarse fuera del centro de trabajo habitual: visitas a clientes, ferias, otras sedes, viajes nacionales o internacionales.',
+        type: 'level', maxLevel: 5,
+        levels: {
+            0: 'No relevante - sin desplazamientos',
+            1: 'Desplazamientos muy ocasionales',
+            2: 'Desplazamientos puntuales (algunas veces al mes)',
+            3: 'Desplazamientos frecuentes (semanal)',
+            4: 'Viajes habituales nacionales',
+            5: 'Viajes habituales internacionales o estancias prolongadas fuera'
+        }
+    }
+];
+
+const FREQ_OPTIONS = [
+    { value: '0', label: 'No relevante' },
+    { value: '1', label: 'De vez en cuando (hasta 30%)' },
+    { value: '2', label: 'Normalmente (30-60%)' },
+    { value: '3', label: 'Siempre o casi siempre (>60%)' }
+];
+const INT_OPTIONS = [
+    { value: '0', label: 'No relevante' },
+    { value: '1', label: 'Debil' },
+    { value: '2', label: 'Moderado' },
+    { value: '3', label: 'Fuerte' }
+];
+const PROB_OPTIONS = [
+    { value: '0', label: 'No relevante' },
+    { value: '1', label: 'Poco probable' },
+    { value: '2', label: 'Probable' },
+    { value: '3', label: 'Muy probable' }
+];
+const SEV_OPTIONS = [
+    { value: '0', label: 'No relevante' },
+    { value: '1', label: 'Poco grave' },
+    { value: '2', label: 'Grave' },
+    { value: '3', label: 'Muy grave' }
+];
+
+const CATEGORIES = {
+    A: { name: 'A. Naturaleza de las Funciones o Tareas', desc: 'Factores relacionados con las tareas, esfuerzos, responsabilidades y autonomia del puesto.' },
+    B: { name: 'B. Condiciones Educativas', desc: 'Nivel de formacion reglada requerido para el puesto.' },
+    C: { name: 'C. Condiciones Profesionales y de Formacion', desc: 'Conocimientos tecnicos, habilidades, experiencia y competencias necesarias.' },
+    D: { name: 'D. Condiciones Laborales', desc: 'Riesgos, condiciones del entorno, horarios y desplazamientos.' }
+};
+
+// Store valoracion data per puesto: { "PuestoName": { "A1": {level:0}, "A2_1": {level:0, freq:0, int:0}, ... } }
+let valoracionData = {};
+
+window.addEventListener('DOMContentLoaded', () => { for (let i = 0; i < 3; i++) addP(); });
+
+function go(s) {
+    if (s === 2) buildDist();
+    if (s === 3) buildValoracion();
+    if (s === 5) buildSum();
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    document.getElementById('s' + s).classList.add('active');
+    document.querySelectorAll('.step-ind').forEach((el, i) => {
+        el.classList.remove('active');
+        if (i === s) el.classList.add('active');
+        if (i < s && stepOk(i)) el.classList.add('done'); else el.classList.remove('done');
+    });
+    currentStep = s;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function stepOk(s) {
+    if (s === 0) return !!v('razon') && !!v('fecha') && !!v('cif') && !!v('contacto') && !!v('email');
+    if (s === 1) {
+        const rows = document.querySelectorAll('#bPuestos tr');
+        if (!rows.length) return false;
+        for (const r of rows) if (!r.querySelector('.pt').value.trim()) return false;
+        return true;
+    }
+    if (s === 2) {
+        for (const inp of document.querySelectorAll('#bDist input[type=number]'))
+            if (inp.value === '') return false;
+        return true;
+    }
+    return true;
+}
+
+function getMissing() {
+    const m = [];
+    if (!v('razon')) m.push('Paso 1: Razon Social');
+    if (!v('cif')) m.push('Paso 1: CIF/NIF');
+    if (!v('fecha')) m.push('Paso 1: Fecha de Referencia');
+    if (!v('contacto')) m.push('Paso 1: Persona de Contacto');
+    if (!v('email')) m.push('Paso 1: Email de Contacto');
+    const rows = document.querySelectorAll('#bPuestos tr');
+    if (!rows.length) m.push('Paso 2: Debe anadir al menos 1 puesto');
+    else { let e = false; rows.forEach(r => { if (!r.querySelector('.pt').value.trim()) e = true; }); if (e) m.push('Paso 2: Todos los puestos necesitan titulo'); }
+    const di = document.querySelectorAll('#bDist input[type=number]');
+    let dok = di.length > 0;
+    di.forEach(i => { if (i.value === '') dok = false; });
+    if (!dok && rows.length) m.push('Paso 3: Complete la distribucion por sexo');
+    return m;
+}
+
+function v(id) { return document.getElementById(id).value.trim(); }
+
+// PUESTOS
+function addP() {
+    pc++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="text-align:center;color:var(--muted);font-weight:600">${pc}</td>
+        <td><input class="pt" placeholder="Ej: Administrativo/a"></td>
+        <td><input class="pa" placeholder="Area"></td>
+        <td><input class="pd" placeholder="Departamento"></td>
+        <td><input class="pc" placeholder="Centro"></td>
+        <td><input class="pr" placeholder="Responsable"></td>
+        <td><input class="po" placeholder="Obs."></td>
+        <td><button class="btn btn-d" onclick="remP(this)">&times;</button></td>`;
+    document.getElementById('bPuestos').appendChild(tr);
+}
+function remP(b) {
+    const tb = document.getElementById('bPuestos');
+    if (tb.children.length <= 1) { toast('Minimo 1 puesto', 'err'); return; }
+    b.closest('tr').remove();
+    [...tb.children].forEach((r, i) => r.children[0].textContent = i + 1);
+    pc = tb.children.length;
+}
+function getPuestos() {
+    return [...document.querySelectorAll('#bPuestos tr')].map(r => ({
+        titulo: r.querySelector('.pt').value.trim(),
+        area: r.querySelector('.pa').value.trim(),
+        departamento: r.querySelector('.pd').value.trim(),
+        centro: r.querySelector('.pc').value.trim(),
+        responsable: r.querySelector('.pr').value.trim(),
+        obs: r.querySelector('.po').value.trim()
+    }));
+}
+
+// DISTRIBUCION
+function buildDist() {
+    const ps = getPuestos().filter(p => p.titulo);
+    const tb = document.getElementById('bDist');
+    const prev = {};
+    tb.querySelectorAll('tr').forEach(r => {
+        prev[r.dataset.p] = { m: r.querySelector('.dm')?.value || '0', h: r.querySelector('.dh')?.value || '0' };
+    });
+    tb.innerHTML = '';
+    ps.forEach((p, i) => {
+        const o = prev[p.titulo] || { m: '0', h: '0' };
+        const tr = document.createElement('tr');
+        tr.dataset.p = p.titulo;
+        tr.innerHTML = `<td style="text-align:center">${i + 1}</td><td style="font-weight:600">${p.titulo}</td>
+            <td><input type="number" class="dm" min="0" value="${o.m}" onchange="updT()"></td>
+            <td><input type="number" class="dh" min="0" value="${o.h}" onchange="updT()"></td>
+            <td class="dt" style="text-align:center;font-weight:600">${+o.m + +o.h}</td>`;
+        tb.appendChild(tr);
+    });
+    updT();
+}
+function updT() {
+    let tm = 0, th = 0;
+    document.querySelectorAll('#bDist tr').forEach(r => {
+        const m = +(r.querySelector('.dm').value) || 0, h = +(r.querySelector('.dh').value) || 0;
+        r.querySelector('.dt').textContent = m + h; tm += m; th += h;
+    });
+    document.getElementById('tM').textContent = tm;
+    document.getElementById('tH').textContent = th;
+    document.getElementById('tT').textContent = tm + th;
+}
+
+// ============================================================
+// VALORACION DE PUESTOS - BUILD UI
+// ============================================================
+let currentValPuesto = null;
+
+function buildValoracion() {
+    const ps = getPuestos().filter(p => p.titulo);
+    const tabsDiv = document.getElementById('puestoTabs');
+    const panelsDiv = document.getElementById('valPanels');
+
+    // Save current data from DOM before rebuilding
+    saveAllValFromDOM();
+
+    tabsDiv.innerHTML = '';
+    panelsDiv.innerHTML = '';
+
+    if (ps.length === 0) {
+        tabsDiv.innerHTML = '<p style="color:var(--danger);font-weight:600;">No hay puestos definidos. Vuelva al Paso 2 para anadir puestos.</p>';
+        document.getElementById('valProgress').textContent = 'No hay puestos para valorar.';
+        return;
+    }
+
+    // Remove data for puestos that no longer exist
+    const pNames = ps.map(p => p.titulo);
+    Object.keys(valoracionData).forEach(k => { if (!pNames.includes(k)) delete valoracionData[k]; });
+
+    // Initialize data for new puestos
+    ps.forEach(p => {
+        if (!valoracionData[p.titulo]) {
+            valoracionData[p.titulo] = {};
+            FACTORS.forEach(f => {
+                const d = { level: '0' };
+                if (f.type === 'level_freq_int') { d.freq = '0'; d.int = '0'; }
+                if (f.type === 'level_prob_sev') { d.prob = '0'; d.sev = '0'; }
+                valoracionData[p.titulo][f.id] = d;
+            });
+        }
+    });
+
+    // Build tabs
+    ps.forEach((p, i) => {
+        const tab = document.createElement('div');
+        tab.className = 'puesto-tab' + (i === 0 ? ' active' : '');
+        tab.textContent = p.titulo;
+        tab.onclick = () => switchValPuesto(p.titulo, i);
+        tabsDiv.appendChild(tab);
+    });
+
+    // Build panels
+    ps.forEach((p, i) => {
+        const panel = document.createElement('div');
+        panel.className = 'val-puesto-panel' + (i === 0 ? ' active' : '');
+        panel.id = 'valPanel_' + i;
+        panel.dataset.puesto = p.titulo;
+        panel.innerHTML = buildFactorsHTML(p.titulo, i);
+        panelsDiv.appendChild(panel);
+    });
+
+    currentValPuesto = ps[0].titulo;
+    updateValProgress();
+}
+
+function switchValPuesto(nombre, idx) {
+    // Save current panel data
+    saveAllValFromDOM();
+
+    // Switch tabs
+    document.querySelectorAll('.puesto-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+    document.querySelectorAll('.val-puesto-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    currentValPuesto = nombre;
+    updateValProgress();
+}
+
+function updateValProgress() {
+    const ps = getPuestos().filter(p => p.titulo);
+    const total = ps.length;
+    let completed = 0;
+    ps.forEach(p => {
+        if (valoracionData[p.titulo]) {
+            const vals = Object.values(valoracionData[p.titulo]);
+            const nonZero = vals.filter(v => v.level !== '0').length;
+            if (nonZero > 0) completed++;
+        }
+    });
+    document.getElementById('valProgress').innerHTML =
+        `<strong>${completed}</strong> de <strong>${total}</strong> puesto(s) con al menos un factor valorado. ` +
+        `Puede dejar factores en "No relevante" si no aplican al puesto.`;
+}
+
+function buildFactorsHTML(puestoName, panelIdx) {
+    const data = valoracionData[puestoName];
+    let html = '';
+    const catOrder = ['A', 'B', 'C', 'D'];
+
+    catOrder.forEach(cat => {
+        const catFactors = FACTORS.filter(f => f.category === cat);
+        if (catFactors.length === 0) return;
+        const ci = CATEGORIES[cat];
+        html += `<div class="accordion acc-${cat.toLowerCase()}">`;
+        html += `<div class="accordion-header" onclick="toggleAccordion(this)">`;
+        html += `<span>${ci.name}</span><span class="arrow">&#9660;</span></div>`;
+        html += `<div class="accordion-body">`;
+        html += `<p style="color:var(--muted);font-size:0.82rem;margin-bottom:12px;">${ci.desc}</p>`;
+
+        catFactors.forEach(f => {
+            const fd = data[f.id];
+            html += `<div class="factor-row">`;
+            html += `<div class="factor-label">${f.code}) ${f.name} `;
+            html += `<span class="help-icon">?<span class="tooltip">${f.help}</span></span></div>`;
+            html += `<div class="factor-fields">`;
+            html += `<div><span class="sub-label">Nivel:</span><br>`;
+            html += `<select data-panel="${panelIdx}" data-factor="${f.id}" data-field="level">`;
+            for (let lv = 0; lv <= f.maxLevel; lv++) {
+                const sel = fd.level === String(lv) ? ' selected' : '';
+                html += `<option value="${lv}"${sel}>${lv} - ${f.levels[lv]}</option>`;
+            }
+            html += `</select></div>`;
+
+            if (f.type === 'level_freq_int') {
+                html += `<div><span class="sub-label">Frecuencia:</span><br>`;
+                html += `<select data-panel="${panelIdx}" data-factor="${f.id}" data-field="freq">`;
+                FREQ_OPTIONS.forEach(o => {
+                    const sel = fd.freq === o.value ? ' selected' : '';
+                    html += `<option value="${o.value}"${sel}>${o.label}</option>`;
+                });
+                html += `</select></div>`;
+                html += `<div><span class="sub-label">Intensidad:</span><br>`;
+                html += `<select data-panel="${panelIdx}" data-factor="${f.id}" data-field="int">`;
+                INT_OPTIONS.forEach(o => {
+                    const sel = fd.int === o.value ? ' selected' : '';
+                    html += `<option value="${o.value}"${sel}>${o.label}</option>`;
+                });
+                html += `</select></div>`;
+            }
+
+            if (f.type === 'level_prob_sev') {
+                html += `<div><span class="sub-label">Probabilidad:</span><br>`;
+                html += `<select data-panel="${panelIdx}" data-factor="${f.id}" data-field="prob">`;
+                PROB_OPTIONS.forEach(o => {
+                    const sel = fd.prob === o.value ? ' selected' : '';
+                    html += `<option value="${o.value}"${sel}>${o.label}</option>`;
+                });
+                html += `</select></div>`;
+                html += `<div><span class="sub-label">Severidad:</span><br>`;
+                html += `<select data-panel="${panelIdx}" data-factor="${f.id}" data-field="sev">`;
+                SEV_OPTIONS.forEach(o => {
+                    const sel = fd.sev === o.value ? ' selected' : '';
+                    html += `<option value="${o.value}"${sel}>${o.label}</option>`;
+                });
+                html += `</select></div>`;
+            }
+
+            html += `</div></div>`;
+        });
+
+        html += `</div></div>`;
+    });
+
+    return html;
+}
+
+function toggleAccordion(header) {
+    header.classList.toggle('open');
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+}
+
+function saveAllValFromDOM() {
+    // Read all select values from all visible panels and save to valoracionData
+    document.querySelectorAll('.val-puesto-panel').forEach(panel => {
+        const pName = panel.dataset.puesto;
+        if (!pName || !valoracionData[pName]) return;
+        panel.querySelectorAll('select[data-factor]').forEach(sel => {
+            const fid = sel.dataset.factor;
+            const field = sel.dataset.field;
+            if (valoracionData[pName][fid]) {
+                valoracionData[pName][fid][field] = sel.value;
+            }
+        });
+    });
+}
+
+function getValoracionForSubmit() {
+    saveAllValFromDOM();
+    return JSON.parse(JSON.stringify(valoracionData));
+}
+
+// ============================================================
+
+// PLANTILLA EXCEL (generada en navegador con SheetJS)
+function downloadTemplate() {
+    if (TEMPLATE_URL) { window.open(TEMPLATE_URL, '_blank'); return; }
+    const wb = XLSX.utils.book_new();
+    const headers = ['Nombre y Apellidos', 'Sexo (M/H)', 'Puesto de Trabajo',
+        'Categoria Profesional', 'Grupo Profesional', 'Convenio de Aplicacion',
+        'Tipo de Contrato', 'Jornada (Completa/Parcial)', '% Jornada',
+        'Antiguedad (anos)', 'Salario Base Anual (EUR)', 'Complementos Salariales Anuales (EUR)',
+        'Salario Bruto Anual Total (EUR)', 'Pluses Extrasalariales Anuales (EUR)',
+        'Departamento / Zona', 'Centro de Trabajo'];
+    const info = ['Sexo: M=Mujer, H=Hombre | Contrato: Indefinido, Temporal, Formacion, Practicas | Jornada: Completa, Parcial'];
+    const data = [
+        ['PLANTILLA DE DATOS DE PERSONAL - Rellene los datos. NO modifique las cabeceras.'],
+        info, headers,
+        ['(ejemplo) Juan Perez', 'H', 'Administrativo/a', 'Oficial Admin.', 'Grupo 3', 'Oficinas', 'Indefinido', 'Completa', 100, 5, 18000, 3500, 21500, 1200, 'Administracion', 'Central']
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 15 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 15 } }];
+    ws['!cols'] = [{ wch: 28 }, { wch: 12 }, { wch: 28 }, { wch: 26 }, { wch: 20 }, { wch: 24 },
+        { wch: 20 }, { wch: 26 }, { wch: 12 }, { wch: 16 }, { wch: 22 }, { wch: 34 },
+        { wch: 28 }, { wch: 32 }, { wch: 22 }, { wch: 20 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Plantilla Personal');
+    XLSX.writeFile(wb, 'Plantilla_Personal_VPT.xlsx');
+}
+
+// FILE UPLOAD
+function handleDrop(e) { e.preventDefault(); document.getElementById('uz').classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); }
+function handleFile(f) {
+    if (!f) return;
+    if (!f.name.match(/\.xlsx?$/i)) { toast('Solo archivos .xlsx', 'err'); return; }
+    uploadedFile = f;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const wb = XLSX.read(e.target.result, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, range: 2 });
+            empData = [];
+            for (let i = 1; i < rows.length; i++) {
+                const r = rows[i];
+                if (!r || !r[0] || String(r[0]).trim() === '' || String(r[0]).includes('ejemplo')) continue;
+                empData.push({ nombre: r[0] || '', sexo: r[1] || '', puesto: r[2] || '', categoria: r[3] || '',
+                    grupo: r[4] || '', convenio: r[5] || '', contrato: r[6] || '', jornada: r[7] || '',
+                    pctJornada: r[8] || 100, antiguedad: r[9] || 0, salBase: r[10] || 0,
+                    complementos: r[11] || 0, salBruto: r[12] || 0, extras: r[13] || 0,
+                    depto: r[14] || '', centro: r[15] || '' });
+            }
+            document.getElementById('uz').style.display = 'none';
+            document.getElementById('upSt').style.display = 'block';
+            document.getElementById('upInfo').textContent = empData.length + ' personas desde ' + f.name;
+            const prev = document.getElementById('empPrev');
+            prev.innerHTML = '';
+            empData.forEach(e => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${e.nombre}</td><td>${e.sexo}</td><td>${e.puesto}</td><td>${e.categoria}</td><td>${e.contrato}</td><td>${Number(e.salBruto).toLocaleString('es-ES')} &euro;</td>`;
+                prev.appendChild(tr);
+            });
+            toast(empData.length + ' empleados cargados', 'ok');
+        } catch (err) { toast('Error al leer el archivo', 'err'); }
+    };
+    reader.readAsArrayBuffer(f);
+}
+function removeFile() {
+    empData = []; uploadedFile = null;
+    document.getElementById('upSt').style.display = 'none';
+    const uz = document.getElementById('uz');
+    uz.style.display = 'block';
+    uz.innerHTML = `<div class="ico">&#128196;</div><p><strong>Arrastre aqui la plantilla rellena</strong></p>
+        <p>o haga clic para seleccionar (.xlsx)</p>
+        <input type="file" id="fi" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this.files[0])">`;
+}
+
+// RESUMEN
+function buildSum() {
+    saveAllValFromDOM();
+
+    const miss = getMissing();
+    const banner = document.getElementById('missBanner');
+    if (miss.length) {
+        document.getElementById('missList').innerHTML = miss.map(m => '<li>' + m + '</li>').join('');
+        banner.classList.add('show');
+        document.getElementById('btnPago').disabled = true;
+    } else {
+        banner.classList.remove('show');
+        document.getElementById('btnPago').disabled = false;
+    }
+    document.getElementById('sumEmpC').innerHTML =
+        `<div class="si"><span>Razon Social:</span><strong>${v('razon') || '-'}</strong></div>
+         <div class="si"><span>CIF:</span><strong>${v('cif') || '-'}</strong></div>
+         <div class="si"><span>Fecha Referencia:</span><strong>${v('fecha') || '-'}</strong></div>
+         <div class="si"><span>Sector:</span><strong>${v('sector') || '-'}</strong></div>
+         <div class="si"><span>Convenio:</span><strong>${v('convenio_gral') || '-'}</strong></div>
+         <div class="si"><span>Contacto:</span><strong>${v('contacto')} — ${v('email')}</strong></div>`;
+
+    const ps = getPuestos().filter(p => p.titulo);
+    document.getElementById('sumPstC').innerHTML = `<p style="margin-bottom:6px">${ps.length} puesto(s):</p>` +
+        ps.map((p, i) => `<div class="si"><span>${i + 1}. ${p.titulo}</span><span style="color:var(--muted)">${p.area}${p.departamento ? ' / ' + p.departamento : ''}</span></div>`).join('');
+
+    let dh = '', tm = 0, th = 0;
+    document.querySelectorAll('#bDist tr').forEach(r => {
+        const t = r.dataset.p, m = +(r.querySelector('.dm')?.value) || 0, h = +(r.querySelector('.dh')?.value) || 0;
+        tm += m; th += h;
+        dh += `<div class="si"><span>${t}</span><span>${m}M / ${h}H = ${m + h}</span></div>`;
+    });
+    dh += `<div class="si" style="font-weight:700;border-top:2px solid var(--primary)"><span>TOTAL</span><span>${tm}M / ${th}H = ${tm + th}</span></div>`;
+    document.getElementById('sumDistC').innerHTML = dh;
+
+    // Valoracion summary
+    let vh = '';
+    ps.forEach(p => {
+        const d = valoracionData[p.titulo];
+        if (!d) { vh += `<div class="si"><span>${p.titulo}</span><span class="badge badge-warn">Sin valorar</span></div>`; return; }
+        const vals = Object.values(d);
+        const nonZero = vals.filter(v => v.level !== '0').length;
+        vh += `<div class="si"><span>${p.titulo}</span><span>${nonZero} de ${FACTORS.length} factores valorados</span></div>`;
+    });
+    document.getElementById('sumValC').innerHTML = vh;
+
+    document.getElementById('sumPerC').innerHTML = empData.length
+        ? `<span class="badge badge-ok">${empData.length} personas cargadas</span>`
+        : `<span class="badge badge-warn">No se ha subido plantilla (opcional pero recomendado)</span>`;
+}
+
+// ENVIAR
+async function submitAll() {
+    const miss = getMissing();
+    if (miss.length) { toast('Hay campos obligatorios pendientes', 'err'); return; }
+
+    saveAllValFromDOM();
+
+    const btn = document.getElementById('btnPago');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+    // Build message
+    const ps = getPuestos().filter(p => p.titulo);
+    let msg = `NUEVA SOLICITUD DE PLAN DE IGUALDAD\n${'='.repeat(45)}\n\n`;
+    msg += `Razon Social: ${v('razon')}\nCIF: ${v('cif')}\nFecha Referencia: ${v('fecha')}\n`;
+    msg += `Sector: ${v('sector')}\nConvenio: ${v('convenio_gral')}\nCentros: ${v('num_centros')}\n`;
+    msg += `Contacto: ${v('contacto')}\nEmail: ${v('email')}\nTelefono: ${v('tel')}\n\n`;
+
+    msg += `PUESTOS DE TRABAJO (${ps.length})\n${'-'.repeat(30)}\n`;
+    ps.forEach((p, i) => { msg += `${i + 1}. ${p.titulo} | Area: ${p.area} | Depto: ${p.departamento} | Centro: ${p.centro} | Resp: ${p.responsable}\n`; });
+
+    msg += `\nDISTRIBUCION POR SEXO\n${'-'.repeat(30)}\n`;
+    let gm = 0, gh = 0;
+    document.querySelectorAll('#bDist tr').forEach(r => {
+        const t = r.dataset.p, m = +(r.querySelector('.dm')?.value) || 0, h = +(r.querySelector('.dh')?.value) || 0;
+        gm += m; gh += h;
+        msg += `${t}: ${m} Mujeres / ${h} Hombres = ${m + h}\n`;
+    });
+    msg += `TOTAL: ${gm} Mujeres / ${gh} Hombres = ${gm + gh}\n\n`;
+
+    // Valoracion data
+    msg += `VALORACION DE PUESTOS\n${'-'.repeat(30)}\n`;
+    ps.forEach(p => {
+        msg += `\n>> ${p.titulo}\n`;
+        const d = valoracionData[p.titulo];
+        if (!d) { msg += '   (Sin valorar)\n'; return; }
+        FACTORS.forEach(f => {
+            const fd = d[f.id];
+            if (!fd) return;
+            let line = `   ${f.code} ${f.name}: Nivel=${fd.level}`;
+            if (f.type === 'level_freq_int') line += ` | Freq=${fd.freq} | Int=${fd.int}`;
+            if (f.type === 'level_prob_sev') line += ` | Prob=${fd.prob} | Sev=${fd.sev}`;
+            msg += line + '\n';
+        });
+    });
+    msg += '\n';
+
+    if (empData.length) {
+        msg += `DATOS DE PERSONAL (${empData.length} personas)\n${'-'.repeat(30)}\n`;
+        empData.forEach((e, i) => {
+            msg += `${i + 1}. ${e.nombre} | ${e.sexo} | ${e.puesto} | ${e.categoria} | ${e.contrato} | ${e.jornada} | Sal.Bruto: ${e.salBruto}EUR | Base: ${e.salBase}EUR | Compl: ${e.complementos}EUR | Extras: ${e.extras}EUR | Ant: ${e.antiguedad} anos | Depto: ${e.depto}\n`;
+        });
+    }
+
+    // Also append JSON for programmatic processing
+    msg += `\n\n--- JSON VALORACION DATA ---\n`;
+    msg += JSON.stringify(valoracionData);
+    msg += `\n--- END JSON ---\n`;
+
+    // Send via Web3Forms
+    const fd = new FormData();
+    fd.append('access_key', WEB3FORMS_KEY);
+    fd.append('subject', 'Plan de Igualdad - ' + v('razon') + ' (' + v('cif') + ')');
+    fd.append('from_name', v('contacto') + ' - ' + v('razon'));
+    fd.append('replyto', v('email'));
+    fd.append('cc', CC_EMAIL);
+    fd.append('message', msg);
+    if (uploadedFile) fd.append('attachment', uploadedFile);
+
+    try {
+        const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById('sOk').classList.add('active');
+            toast('Datos enviados correctamente', 'ok');
+            setTimeout(() => { window.location.href = REDIRECT_URL; }, 3000);
+        } else {
+            toast('Error al enviar: ' + (data.message || 'Intentelo de nuevo'), 'err');
+            btn.disabled = false;
+            btn.innerHTML = '&#10003; Enviar datos y proceder al pago';
+        }
+    } catch (e) {
+        toast('Error de conexion. Intentelo de nuevo.', 'err');
+        btn.disabled = false;
+        btn.innerHTML = '&#10003; Enviar datos y proceder al pago';
+    }
+}
+
+function toast(m, t) {
+    const el = document.getElementById('toast');
+    el.textContent = m; el.className = 'toast toast-' + t + ' show';
+    setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// Auto-resize iframe to fit content
+function notifyHeight() {
+    var h = Math.max(
+        document.body.scrollHeight,
+        document.body.offsetHeight,
+        document.documentElement.scrollHeight,
+        document.documentElement.offsetHeight
+    );
+    window.parent.postMessage({ type: 'iframeResize', height: h + 40 }, '*');
+}
+window.addEventListener('load', function() { notifyHeight(); setTimeout(notifyHeight, 500); setTimeout(notifyHeight, 1500); });
+window.addEventListener('resize', notifyHeight);
+var _origGo = go;
+go = function(s) { _origGo(s); setTimeout(notifyHeight, 50); setTimeout(notifyHeight, 300); };
+new MutationObserver(function() { setTimeout(notifyHeight, 50); }).observe(document.body, { childList: true, subtree: true, attributes: true });
+</script>
+</body>
+</html>

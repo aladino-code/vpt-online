@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulario VPT - Plan de Igualdad</title>
+<style>
+:root {
+    --primary: #1F4E79;
+    --primary-light: #2E75B6;
+    --accent: #E67E22;
+    --success: #27AE60;
+    --danger: #E74C3C;
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+    --muted: #95A5A6;
+    --border: #DDE1E7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+.header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white; padding: 24px 32px; text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.header h1 { font-size: 1.6rem; margin-bottom: 6px; }
+.header p { opacity: 0.85; font-size: 0.95rem; }
+
+.progress-bar {
+    display: flex; justify-content: center; gap: 0;
+    background: white; padding: 16px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    position: sticky; top: 0; z-index: 100;
+}
+.step-indicator {
+    display: flex; align-items: center; gap: 8px; padding: 8px 18px;
+    font-size: 0.85rem; color: var(--muted); cursor: pointer; transition: all 0.3s;
+    border-bottom: 3px solid transparent; position: relative;
+}
+.step-indicator.active { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
+.step-indicator.completed { color: var(--success); }
+.step-indicator .num {
+    width: 28px; height: 28px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;
+    background: var(--border); color: white; transition: all 0.3s;
+}
+.step-indicator.active .num { background: var(--primary); }
+.step-indicator.completed .num { background: var(--success); }
+.step-indicator .warn { color: var(--danger); font-size: 0.7rem; position: absolute; top: 2px; right: 6px; }
+
+.container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+
+.card {
+    background: var(--card); border-radius: 12px; padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 24px;
+}
+.card h2 { color: var(--primary); margin-bottom: 6px; font-size: 1.3rem; }
+.card .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.9rem; }
+.form-group label .req { color: var(--danger); }
+.form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 0.95rem; transition: border-color 0.2s;
+    font-family: inherit;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--primary-light);
+}
+.form-group input.invalid, .form-group select.invalid { border-color: var(--danger); }
+.form-group .error-msg { color: var(--danger); font-size: 0.78rem; margin-top: 3px; display: none; }
+.form-group input.invalid ~ .error-msg,
+.form-group select.invalid ~ .error-msg { display: block; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* Table styles */
+.table-wrapper { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th { background: var(--primary); color: white; padding: 10px 8px; text-align: left; font-weight: 600; white-space: nowrap; }
+td { padding: 8px; border-bottom: 1px solid var(--border); }
+td input, td select { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.85rem; }
+tr:hover { background: #f8f9fa; }
+
+.btn {
+    padding: 10px 24px; border: none; border-radius: 8px; font-size: 0.95rem;
+    font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex;
+    align-items: center; gap: 8px;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #219a52; }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: #cf6d17; }
+.btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+.btn-outline:hover { background: var(--primary); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #c0392b; }
+.btn-sm { padding: 6px 14px; font-size: 0.82rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+.step-section { display: none; }
+.step-section.active { display: block; }
+
+.upload-zone {
+    border: 2px dashed var(--border); border-radius: 12px; padding: 40px 24px;
+    text-align: center; cursor: pointer; transition: all 0.3s; margin: 16px 0;
+}
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--primary-light); background: #f0f4f8; }
+.upload-zone p { color: var(--muted); margin: 8px 0; }
+.upload-zone .icon { font-size: 2.5rem; color: var(--primary-light); }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.badge-success { background: #d4edda; color: #155724; }
+.badge-warning { background: #fff3cd; color: #856404; }
+.badge-info { background: #d1ecf1; color: #0c5460; }
+
+.summary-section { background: #f8f9fa; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.summary-section h4 { color: var(--primary); margin-bottom: 8px; }
+.summary-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dotted var(--border); }
+.summary-item:last-child { border: none; }
+
+.toast {
+    position: fixed; top: 20px; right: 20px; padding: 14px 24px; border-radius: 8px;
+    color: white; font-weight: 600; z-index: 9999; transform: translateX(120%);
+    transition: transform 0.4s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.toast.show { transform: translateX(0); }
+.toast-success { background: var(--success); }
+.toast-error { background: var(--danger); }
+
+.missing-fields-banner {
+    background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px;
+    padding: 12px 16px; margin-bottom: 16px; display: none;
+}
+.missing-fields-banner.show { display: block; }
+.missing-fields-banner h4 { color: #856404; margin-bottom: 4px; }
+.missing-fields-banner ul { margin: 0; padding-left: 20px; color: #856404; font-size: 0.88rem; }
+
+.spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empleados-preview { max-height: 300px; overflow-y: auto; margin: 12px 0; }
+
+@media (max-width: 768px) {
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    .progress-bar { flex-wrap: wrap; gap: 4px; }
+    .step-indicator { padding: 6px 10px; font-size: 0.75rem; }
+    .card { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Formulario de Recogida de Datos - Plan de Igualdad</h1>
+    <p>Sistema de Valoraci&oacute;n de Puestos de Trabajo (SVPT)</p>
+</div>
+
+<div class="progress-bar" id="progressBar">
+    <div class="step-indicator active" onclick="goToStep(0)">
+        <span class="num">1</span> Empresa
+    </div>
+    <div class="step-indicator" onclick="goToStep(1)">
+        <span class="num">2</span> Puestos
+    </div>
+    <div class="step-indicator" onclick="goToStep(2)">
+        <span class="num">3</span> Distribuci&oacute;n
+    </div>
+    <div class="step-indicator" onclick="goToStep(3)">
+        <span class="num">4</span> Personal
+    </div>
+    <div class="step-indicator" onclick="goToStep(4)">
+        <span class="num">5</span> Enviar
+    </div>
+</div>
+
+<div class="container">
+    <div id="toast" class="toast"></div>
+
+    <!-- PASO 1: Datos Empresa -->
+    <div class="step-section active" id="step-0">
+        <div class="card">
+            <h2>Paso 1: Datos de la Empresa</h2>
+            <p class="subtitle">Informaci&oacute;n b&aacute;sica de la organizaci&oacute;n</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Raz&oacute;n Social <span class="req">*</span></label>
+                    <input type="text" id="razon_social" data-required="true" placeholder="Nombre completo de la empresa">
+                    <div class="error-msg">Este campo es obligatorio</div>
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Referencia <span class="req">*</span></label>
+                    <input type="date" id="fecha_referencia" data-required="true">
+                    <div class="error-msg">Este campo es obligatorio</div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>CIF / NIF</label>
+                    <input type="text" id="cif" placeholder="Ej: B12345678">
+                </div>
+                <div class="form-group">
+                    <label>Sector de Actividad</label>
+                    <input type="text" id="sector" placeholder="Ej: Servicios, Industria...">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Persona de Contacto</label>
+                    <input type="text" id="contacto" placeholder="Nombre y apellidos">
+                </div>
+                <div class="form-group">
+                    <label>Email de Contacto</label>
+                    <input type="email" id="email_contacto" placeholder="email@empresa.com">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Tel&eacute;fono</label>
+                <input type="tel" id="telefono" placeholder="Ej: 912345678" style="max-width:300px;">
+            </div>
+            <div class="nav-buttons">
+                <div></div>
+                <button class="btn btn-primary" onclick="goToStep(1)">Siguiente &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASO 2: Listado de Puestos -->
+    <div class="step-section" id="step-1">
+        <div class="card">
+            <h2>Paso 2: Listado de Puestos de Trabajo</h2>
+            <p class="subtitle">A&ntilde;ada todos los puestos de trabajo existentes en la empresa (m&iacute;nimo 1) <span class="req">*</span></p>
+            <div class="table-wrapper">
+                <table id="tablaPuestos">
+                    <thead>
+                        <tr>
+                            <th style="width:30px">#</th>
+                            <th>T&iacute;tulo del Puesto <span class="req">*</span></th>
+                            <th>Convenio</th>
+                            <th>&Aacute;rea</th>
+                            <th>Departamento / Zona</th>
+                            <th>Centro de Trabajo</th>
+                            <th>Responsable</th>
+                            <th>Observaciones</th>
+                            <th style="width:40px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="puestosBody"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="addPuesto()" style="margin-top:8px;">+ A&ntilde;adir Puesto</button>
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="goToStep(0)">&#8592; Anterior</button>
+                <button class="btn btn-primary" onclick="goToStep(2)">Siguiente &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASO 3: Distribución por sexo -->
+    <div class="step-section" id="step-2">
+        <div class="card">
+            <h2>Paso 3: Distribuci&oacute;n de Plantilla por Puesto</h2>
+            <p class="subtitle">Indique el n&uacute;mero de mujeres y hombres en cada puesto <span class="req">*</span></p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Puesto de Trabajo</th>
+                            <th style="width:140px">N&ordm; Mujeres <span class="req">*</span></th>
+                            <th style="width:140px">N&ordm; Hombres <span class="req">*</span></th>
+                            <th style="width:100px">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="distribucionBody"></tbody>
+                    <tfoot>
+                        <tr style="background:#f0f4f8; font-weight:700;">
+                            <td colspan="2" style="text-align:right;">TOTALES:</td>
+                            <td id="totalMujeres" style="text-align:center;">0</td>
+                            <td id="totalHombres" style="text-align:center;">0</td>
+                            <td id="totalGeneral" style="text-align:center;">0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="goToStep(1)">&#8592; Anterior</button>
+                <button class="btn btn-primary" onclick="goToStep(3)">Siguiente &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASO 4: Datos de Personal (Upload) -->
+    <div class="step-section" id="step-3">
+        <div class="card">
+            <h2>Paso 4: Datos de Personal - Categor&iacute;as y Salarios</h2>
+            <p class="subtitle">Descargue la plantilla Excel, rellene los datos de cada persona trabajadora y s&uacute;bala de nuevo</p>
+
+            <div style="display:flex; gap:16px; flex-wrap:wrap; margin: 16px 0;">
+                <a href="/descargar-plantilla" class="btn btn-accent" download>
+                    &#11015; Descargar Plantilla Excel
+                </a>
+                <span class="badge badge-info" style="align-self:center;">La plantilla tiene formato protegido para mantener la estructura</span>
+            </div>
+
+            <div class="upload-zone" id="uploadZone"
+                 ondragover="event.preventDefault(); this.classList.add('dragover')"
+                 ondragleave="this.classList.remove('dragover')"
+                 ondrop="handleDrop(event)"
+                 onclick="document.getElementById('fileInput').click()">
+                <div class="icon">&#128196;</div>
+                <p><strong>Arrastre aqu&iacute; la plantilla rellena</strong></p>
+                <p>o haga clic para seleccionar el archivo (.xlsx)</p>
+                <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="uploadFile(this)">
+            </div>
+
+            <div id="uploadStatus" style="display:none;">
+                <div style="display:flex; align-items:center; gap:12px; margin:12px 0;">
+                    <span class="badge badge-success" id="uploadBadge">&#10003; Archivo cargado</span>
+                    <span id="uploadInfo" style="font-size:0.88rem; color:var(--muted);"></span>
+                    <button class="btn btn-danger btn-sm" onclick="removeUpload()">Eliminar</button>
+                </div>
+                <div class="empleados-preview">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th><th>Sexo</th><th>Puesto</th><th>Categor&iacute;a</th>
+                                <th>Contrato</th><th>Jornada</th><th>Salario Bruto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="empleadosPreview"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="goToStep(2)">&#8592; Anterior</button>
+                <button class="btn btn-primary" onclick="goToStep(4)">Siguiente &#8594;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASO 5: Resumen y Envío -->
+    <div class="step-section" id="step-4">
+        <div class="card">
+            <h2>Paso 5: Resumen y Env&iacute;o</h2>
+            <p class="subtitle">Revise los datos antes de generar el archivo VPT</p>
+
+            <div class="missing-fields-banner" id="missingBanner">
+                <h4>&#9888; Campos obligatorios pendientes:</h4>
+                <ul id="missingList"></ul>
+            </div>
+
+            <div class="summary-section" id="summaryEmpresa">
+                <h4>&#127970; Datos de la Empresa</h4>
+                <div id="summaryEmpresaContent"></div>
+            </div>
+
+            <div class="summary-section" id="summaryPuestos">
+                <h4>&#128188; Puestos de Trabajo</h4>
+                <div id="summaryPuestosContent"></div>
+            </div>
+
+            <div class="summary-section" id="summaryDistribucion">
+                <h4>&#128101; Distribuci&oacute;n de Plantilla</h4>
+                <div id="summaryDistribucionContent"></div>
+            </div>
+
+            <div class="summary-section" id="summaryPersonal">
+                <h4>&#128176; Datos de Personal</h4>
+                <div id="summaryPersonalContent"></div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-outline" onclick="goToStep(3)">&#8592; Anterior</button>
+                <button class="btn btn-success" id="btnSubmit" onclick="submitForm()">
+                    &#10003; Generar Archivo VPT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result -->
+    <div class="step-section" id="step-result" style="display:none;">
+        <div class="card" style="text-align:center;">
+            <div style="font-size:3rem; margin-bottom:12px;">&#9989;</div>
+            <h2 style="color:var(--success);">Archivo VPT Generado Correctamente</h2>
+            <p style="margin:16px 0; color:var(--muted);">El archivo Excel VPT ha sido generado con todos los datos proporcionados.</p>
+            <a id="downloadLink" class="btn btn-success" style="text-decoration:none; font-size:1.1rem; padding:14px 32px;">
+                &#11015; Descargar Excel VPT
+            </a>
+            <p style="margin-top:16px; font-size:0.85rem; color:var(--muted);">
+                Puede abrir el archivo con Excel para completar la valoraci&oacute;n de puestos.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentStep = 0;
+const totalSteps = 5;
+let empleadosData = [];
+
+// Initialize with 3 empty rows
+window.addEventListener('DOMContentLoaded', () => {
+    for (let i = 0; i < 3; i++) addPuesto();
+});
+
+function goToStep(step) {
+    if (step < 0 || step >= totalSteps) return;
+    // Save current data before switching
+    if (step === 2) buildDistribucionTable();
+    if (step === 4) buildSummary();
+
+    document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + step).classList.add('active');
+
+    document.querySelectorAll('.step-indicator').forEach((ind, i) => {
+        ind.classList.remove('active');
+        if (i === step) ind.classList.add('active');
+        // Mark completed steps
+        if (i < step && checkStepValid(i)) {
+            ind.classList.add('completed');
+        } else {
+            ind.classList.remove('completed');
+        }
+    });
+    currentStep = step;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function checkStepValid(step) {
+    if (step === 0) {
+        return !!document.getElementById('razon_social').value.trim() &&
+               !!document.getElementById('fecha_referencia').value;
+    }
+    if (step === 1) {
+        const rows = document.querySelectorAll('#puestosBody tr');
+        if (rows.length === 0) return false;
+        for (const row of rows) {
+            if (!row.querySelector('.puesto-titulo').value.trim()) return false;
+        }
+        return true;
+    }
+    if (step === 2) {
+        const inputs = document.querySelectorAll('#distribucionBody input[type="number"]');
+        for (const inp of inputs) {
+            if (inp.value === '' || parseInt(inp.value) < 0) return false;
+        }
+        return true;
+    }
+    if (step === 3) return true; // Upload is optional
+    return true;
+}
+
+function getAllMissing() {
+    const missing = [];
+    if (!document.getElementById('razon_social').value.trim()) missing.push('Paso 1: Raz\u00f3n Social');
+    if (!document.getElementById('fecha_referencia').value) missing.push('Paso 1: Fecha de Referencia');
+
+    const rows = document.querySelectorAll('#puestosBody tr');
+    if (rows.length === 0) {
+        missing.push('Paso 2: Debe a\u00f1adir al menos 1 puesto');
+    } else {
+        let anyEmpty = false;
+        rows.forEach((row, i) => {
+            if (!row.querySelector('.puesto-titulo').value.trim()) anyEmpty = true;
+        });
+        if (anyEmpty) missing.push('Paso 2: Todos los puestos deben tener t\u00edtulo');
+    }
+
+    const distInputs = document.querySelectorAll('#distribucionBody input[type="number"]');
+    let distOk = distInputs.length > 0;
+    distInputs.forEach(inp => { if (inp.value === '') distOk = false; });
+    if (!distOk && rows.length > 0) missing.push('Paso 3: Complete la distribuci\u00f3n por sexo de todos los puestos');
+
+    return missing;
+}
+
+// Puestos management
+let puestoCounter = 0;
+function addPuesto() {
+    puestoCounter++;
+    const tbody = document.getElementById('puestosBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td style="text-align:center; font-weight:600; color:var(--muted);">${puestoCounter}</td>
+        <td><input type="text" class="puesto-titulo" placeholder="Ej: Administrativo/a" data-required="true"></td>
+        <td><input type="text" class="puesto-convenio" placeholder="Convenio"></td>
+        <td><input type="text" class="puesto-area" placeholder="\u00c1rea"></td>
+        <td><input type="text" class="puesto-departamento" placeholder="Departamento"></td>
+        <td><input type="text" class="puesto-centro" placeholder="Centro"></td>
+        <td><input type="text" class="puesto-responsable" placeholder="Responsable"></td>
+        <td><input type="text" class="puesto-observaciones" placeholder="Obs."></td>
+        <td><button class="btn btn-danger btn-sm" onclick="removePuesto(this)" style="padding:4px 8px;" title="Eliminar">&times;</button></td>
+    `;
+    tbody.appendChild(tr);
+}
+
+function removePuesto(btn) {
+    const tbody = document.getElementById('puestosBody');
+    if (tbody.children.length <= 1) { showToast('Debe haber al menos 1 puesto', 'error'); return; }
+    btn.closest('tr').remove();
+    renumberPuestos();
+}
+
+function renumberPuestos() {
+    const rows = document.querySelectorAll('#puestosBody tr');
+    rows.forEach((row, i) => { row.children[0].textContent = i + 1; });
+    puestoCounter = rows.length;
+}
+
+function getPuestos() {
+    const rows = document.querySelectorAll('#puestosBody tr');
+    return Array.from(rows).map(row => ({
+        titulo: row.querySelector('.puesto-titulo').value.trim(),
+        convenio: row.querySelector('.puesto-convenio').value.trim(),
+        area: row.querySelector('.puesto-area').value.trim(),
+        departamento: row.querySelector('.puesto-departamento').value.trim(),
+        centro: row.querySelector('.puesto-centro').value.trim(),
+        responsable: row.querySelector('.puesto-responsable').value.trim(),
+        observaciones: row.querySelector('.puesto-observaciones').value.trim(),
+    }));
+}
+
+// Distribución table
+function buildDistribucionTable() {
+    const puestos = getPuestos().filter(p => p.titulo);
+    const tbody = document.getElementById('distribucionBody');
+    const existing = {};
+    // Preserve existing values
+    tbody.querySelectorAll('tr').forEach(row => {
+        const title = row.dataset.puesto;
+        const m = row.querySelector('.dist-mujeres')?.value || '0';
+        const h = row.querySelector('.dist-hombres')?.value || '0';
+        existing[title] = { m, h };
+    });
+    tbody.innerHTML = '';
+    puestos.forEach((p, i) => {
+        const prev = existing[p.titulo] || { m: '0', h: '0' };
+        const tr = document.createElement('tr');
+        tr.dataset.puesto = p.titulo;
+        tr.innerHTML = `
+            <td style="text-align:center;">${i+1}</td>
+            <td style="font-weight:600;">${p.titulo}</td>
+            <td><input type="number" class="dist-mujeres" min="0" value="${prev.m}" onchange="updateTotals()"></td>
+            <td><input type="number" class="dist-hombres" min="0" value="${prev.h}" onchange="updateTotals()"></td>
+            <td class="dist-total" style="text-align:center; font-weight:600;">${parseInt(prev.m)+parseInt(prev.h)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    updateTotals();
+}
+
+function updateTotals() {
+    let tm = 0, th = 0;
+    document.querySelectorAll('#distribucionBody tr').forEach(row => {
+        const m = parseInt(row.querySelector('.dist-mujeres').value) || 0;
+        const h = parseInt(row.querySelector('.dist-hombres').value) || 0;
+        row.querySelector('.dist-total').textContent = m + h;
+        tm += m; th += h;
+    });
+    document.getElementById('totalMujeres').textContent = tm;
+    document.getElementById('totalHombres').textContent = th;
+    document.getElementById('totalGeneral').textContent = tm + th;
+}
+
+// File upload
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) uploadFileObj(files[0]);
+}
+
+function uploadFile(input) {
+    if (input.files.length > 0) uploadFileObj(input.files[0]);
+}
+
+function uploadFileObj(file) {
+    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+        showToast('Solo se admiten archivos .xlsx', 'error');
+        return;
+    }
+    const fd = new FormData();
+    fd.append('archivo', file);
+
+    document.getElementById('uploadZone').innerHTML = '<div class="spinner"></div><p>Procesando archivo...</p>';
+
+    fetch('/subir-plantilla', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                showToast(data.error, 'error');
+                resetUploadZone();
+                return;
+            }
+            empleadosData = data.empleados;
+            document.getElementById('uploadZone').style.display = 'none';
+            document.getElementById('uploadStatus').style.display = 'block';
+            document.getElementById('uploadInfo').textContent = `${data.total} personas cargadas desde ${file.name}`;
+
+            const preview = document.getElementById('empleadosPreview');
+            preview.innerHTML = '';
+            data.empleados.forEach(emp => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${emp.nombre}</td><td>${emp.sexo}</td><td>${emp.puesto}</td>
+                    <td>${emp.categoria}</td><td>${emp.contrato}</td><td>${emp.jornada}</td>
+                    <td>${Number(emp.salario_bruto).toLocaleString('es-ES', {style:'currency', currency:'EUR'})}</td>
+                `;
+                preview.appendChild(tr);
+            });
+            showToast(`${data.total} empleados cargados correctamente`, 'success');
+        })
+        .catch(err => { showToast('Error al subir el archivo', 'error'); resetUploadZone(); });
+}
+
+function resetUploadZone() {
+    const zone = document.getElementById('uploadZone');
+    zone.style.display = 'block';
+    zone.innerHTML = `
+        <div class="icon">&#128196;</div>
+        <p><strong>Arrastre aqu\u00ed la plantilla rellena</strong></p>
+        <p>o haga clic para seleccionar el archivo (.xlsx)</p>
+        <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="uploadFile(this)">
+    `;
+}
+
+function removeUpload() {
+    empleadosData = [];
+    document.getElementById('uploadStatus').style.display = 'none';
+    resetUploadZone();
+}
+
+// Summary
+function buildSummary() {
+    const missing = getAllMissing();
+    const banner = document.getElementById('missingBanner');
+    const list = document.getElementById('missingList');
+    if (missing.length > 0) {
+        list.innerHTML = missing.map(m => `<li>${m}</li>`).join('');
+        banner.classList.add('show');
+        document.getElementById('btnSubmit').disabled = true;
+    } else {
+        banner.classList.remove('show');
+        document.getElementById('btnSubmit').disabled = false;
+    }
+
+    // Empresa
+    document.getElementById('summaryEmpresaContent').innerHTML = `
+        <div class="summary-item"><span>Raz\u00f3n Social:</span><strong>${document.getElementById('razon_social').value || '-'}</strong></div>
+        <div class="summary-item"><span>Fecha Referencia:</span><strong>${document.getElementById('fecha_referencia').value || '-'}</strong></div>
+        <div class="summary-item"><span>CIF:</span><strong>${document.getElementById('cif').value || '-'}</strong></div>
+        <div class="summary-item"><span>Sector:</span><strong>${document.getElementById('sector').value || '-'}</strong></div>
+        <div class="summary-item"><span>Contacto:</span><strong>${document.getElementById('contacto').value || '-'}</strong></div>
+        <div class="summary-item"><span>Email:</span><strong>${document.getElementById('email_contacto').value || '-'}</strong></div>
+    `;
+
+    // Puestos
+    const puestos = getPuestos().filter(p => p.titulo);
+    document.getElementById('summaryPuestosContent').innerHTML =
+        `<p style="margin-bottom:8px;">${puestos.length} puesto(s) definido(s):</p>` +
+        puestos.map((p, i) => `<div class="summary-item"><span>${i+1}. ${p.titulo}</span><span style="color:var(--muted);">${p.area} / ${p.departamento}</span></div>`).join('');
+
+    // Distribución
+    let distHtml = '';
+    let tm = 0, th = 0;
+    document.querySelectorAll('#distribucionBody tr').forEach(row => {
+        const titulo = row.dataset.puesto;
+        const m = parseInt(row.querySelector('.dist-mujeres')?.value) || 0;
+        const h = parseInt(row.querySelector('.dist-hombres')?.value) || 0;
+        tm += m; th += h;
+        distHtml += `<div class="summary-item"><span>${titulo}</span><span>${m}M / ${h}H = ${m+h}</span></div>`;
+    });
+    distHtml += `<div class="summary-item" style="font-weight:700; border-top:2px solid var(--primary);"><span>TOTAL</span><span>${tm}M / ${th}H = ${tm+th}</span></div>`;
+    document.getElementById('summaryDistribucionContent').innerHTML = distHtml;
+
+    // Personal
+    if (empleadosData.length > 0) {
+        document.getElementById('summaryPersonalContent').innerHTML =
+            `<span class="badge badge-success">${empleadosData.length} personas cargadas desde plantilla Excel</span>`;
+    } else {
+        document.getElementById('summaryPersonalContent').innerHTML =
+            `<span class="badge badge-warning">No se ha subido plantilla de personal (opcional)</span>`;
+    }
+}
+
+// Submit
+function submitForm() {
+    const missing = getAllMissing();
+    if (missing.length > 0) {
+        showToast('Hay campos obligatorios sin completar', 'error');
+        return;
+    }
+
+    const puestos = getPuestos().filter(p => p.titulo);
+    document.querySelectorAll('#distribucionBody tr').forEach((row, i) => {
+        if (i < puestos.length) {
+            puestos[i].num_mujeres = parseInt(row.querySelector('.dist-mujeres')?.value) || 0;
+            puestos[i].num_hombres = parseInt(row.querySelector('.dist-hombres')?.value) || 0;
+        }
+    });
+
+    const payload = {
+        razon_social: document.getElementById('razon_social').value.trim(),
+        fecha_referencia: document.getElementById('fecha_referencia').value,
+        cif: document.getElementById('cif').value.trim(),
+        sector: document.getElementById('sector').value.trim(),
+        contacto: document.getElementById('contacto').value.trim(),
+        email: document.getElementById('email_contacto').value.trim(),
+        telefono: document.getElementById('telefono').value.trim(),
+        puestos: puestos,
+        empleados: empleadosData
+    };
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Generando...';
+
+    fetch('/generar-vpt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) {
+            showToast(data.error, 'error');
+            btn.disabled = false;
+            btn.innerHTML = '&#10003; Generar Archivo VPT';
+            return;
+        }
+        // Show result
+        document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('step-result').style.display = 'block';
+        document.getElementById('step-result').classList.add('active');
+        document.getElementById('downloadLink').href = '/descargar-vpt/' + data.archivo;
+        document.getElementById('downloadLink').textContent = '\u2B07 Descargar ' + data.archivo;
+        showToast('Archivo VPT generado correctamente', 'success');
+    })
+    .catch(err => {
+        showToast('Error al generar el archivo', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '&#10003; Generar Archivo VPT';
+    });
+}
+
+// Toast
+function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast toast-' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

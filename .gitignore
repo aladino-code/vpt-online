@@ -1,0 +1,8 @@
+# Ignorar archivos y carpetas generados o sensibles para VPT
+__pycache__/
+output/
+uploads/
+.env
+*.log
+*.tmp
+.claude/settings.local.json
